@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="3400"
+   height="1080"
+   viewBox="0 0 899.5833 285.75"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <g
+     id="layer2">
+    <rect
+       style="fill:#1d2021;fill-opacity:1;stroke:none;stroke-width:11.9062;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       id="rect2"
+       width="1118.5909"
+       height="343.94052"
+       x="-30.458857"
+       y="-27.252661" />
+  </g>
+  <g
+     id="layer1">
+    <rect
+       style="fill:#ebdbb2;fill-opacity:1;stroke:none;stroke-width:9.44834;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       id="rect1"
+       width="279.00583"
+       height="268.74164"
+       x="90.14724"
+       y="10.749657"
+       ry="0"
+       transform="matrix(1,0,-0.17523414,0.98452679,0,0)" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:176.389px;font-family:Inter;-inkscape-font-specification:'Inter Semi-Bold';writing-mode:lr-tb;direction:ltr;fill:#2c2c2c;fill-opacity:1;stroke:none;stroke-width:11.9062;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       x="75.165092"
+       y="222.91496"
+       id="text2"><tspan
+         id="tspan2"
+         style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:176.389px;font-family:Inter;-inkscape-font-specification:'Inter Semi-Bold';stroke-width:11.9062"
+         x="75.165092"
+         y="222.91496">GR</tspan><tspan
+         style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:176.389px;font-family:Inter;-inkscape-font-specification:'Inter Semi-Bold';stroke-width:11.9062"
+         x="75.165092"
+         y="443.40121"
+         id="tspan4" /></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:35.2778px;line-height:0;font-family:Sans;-inkscape-font-specification:'Sans, Semi-Bold';font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:#2c2c2c;fill-opacity:1;stroke:none;stroke-width:11.9062;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       x="100.98743"
+       y="59.867104"
+       id="text3"><tspan
+         id="tspan3"
+         style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:35.2778px;line-height:0;font-family:Sans;-inkscape-font-specification:'Sans, Semi-Bold';font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;direction:ltr;fill:#2c2c2c;fill-opacity:1;stroke-width:11.9062"
+         x="100.98743"
+         y="59.867104">255</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:176.389px;line-height:0;font-family:Inter;-inkscape-font-specification:'Inter Italic';font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#ebdbb2;fill-opacity:1;stroke:none;stroke-width:11.9062;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       x="336.48682"
+       y="223.03091"
+       id="text5"><tspan
+         id="tspan5"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:176.389px;font-family:Inter;-inkscape-font-specification:'Inter Italic';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ebdbb2;fill-opacity:1;stroke-width:11.9062"
+         x="336.48682"
+         y="223.03091">uvium</tspan></text>
+  </g>
+</svg>
