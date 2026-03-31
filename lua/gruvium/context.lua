@@ -10,9 +10,8 @@
     (Search for `§n` to find said chapter)
 ]]
 
-local shared = require("gruvium.shared")
-local palette = require("gruvium.palette")
-local colors = palette.dark()
+local colors = require("gruvium.palette").colors()
+local feat = require("gruvium.feature").feature
 
 
 -- Gets vim highlight by id
@@ -41,39 +40,6 @@ local function context_merge(map)
     for capture, highlight in pairs(map) do
         vim.api.nvim_set_hl(0, capture, merge(capture, highlight))
     end
-end
-
---[[ feat({opts})
-
-    Implement a optional feature of the colorscheme (e.g. italic strings).
-    That can be toggled via `vim.g.gruvium_<id>`. Function takes arguments
-    in a table, there are three required fields and one optional:
-
-        * `id`: the feature identifier / name. Determines the 
-        corresponding global option (e.g. `vim.g.gruvium_<id>`).
-
-        * `default`: the default value passed to the `callback` if
-        user hasn't set the option.
-
-        * `callback`: Always called with a value (either `default` or
-        user-provided). Apply the feature using this value.
-
-        * `desc` (optional): A short description of what the feature does.
-]]
----@param opts {id: string, desc:string?, default:any, callback:fun(v:any) }
-local function feat(opts)
-    local id = shared.expect(opts.id, "string")
-    local callback = shared.expect(opts.callback, "function")
-    local default = opts.default
-    -- local desc = opts.desc or ""
-
-    local option = vim.g["gruvium_"..id]
-    option = option == nil and default or option
-
-    local success, err = pcall(callback, option)
-    if success then return end
-
-    vim.notify("gruvium: failed to load feature `"..id.."`. Error: "..err, vim.log.levels.WARN)
 end
 
 
@@ -428,7 +394,7 @@ end
  
     Contributing to configuration features:
         1. Create a new feature with the `feat()` function. See
-        implementation at top of file for details.
+        implementation for details.
 
         2. Be aware that your feature could overlap with the static
         highlight bindings. The static bindings should be neutral. 
@@ -468,9 +434,9 @@ feat {
         if not v then return end
 
         context {
-            LualineDiffAdded = {fg = colors.secondary},
-            LualineDiffChanged = {fg = colors.primary},
-            LualineDiffRemoved = {fg = colors.error}
+            LualineDiffAdd = {fg = colors.secondary},
+            LualineDiffChange = {fg = colors.primary},
+            LualineDiffDelete = {fg = colors.error}
         }
     end
 }
