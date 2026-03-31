@@ -1,4 +1,4 @@
-local transform = require("gruvium.palette.transform")
+local transform = require("gruvium.colorspace.transform")
 local palette = {}
 
 -- TODO: cache palettes

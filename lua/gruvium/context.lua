@@ -1,4 +1,4 @@
---[[ groups.lua
+--[[ context.lua
 
     This file defines all neovim color groups, treesitter
     capture groups and supported plugin color groups. Organized
