@@ -33,7 +33,7 @@ local gruvium = {
         a = { bg=colors.text_soft, fg=colors.surface },
         b = { bg=colors.surface_soft, fg=colors.text_soft },
         c = { bg=colors.surface_hard, fg=colors.text_muted },
-    }
+    },
 }
 
 -- require("lualine").setup { options = { theme = gruvium } }

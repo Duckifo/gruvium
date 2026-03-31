@@ -141,11 +141,19 @@ context {
     Directory = { fg = colors.primary },
     Title = { fg = colors.text_hard, bold = true },
 
-    -- Diff
+    -- Diff & Git signs
+    Added = { link = "@diff.plus" },
+    Removed = { link = "@diff.minus" },
+    Changed = { link = "@diff.delta" },
+
     DiffAdd = { link = "@diff.plus" },
     DiffDelete = { link = "@diff.minus" },
     DiffChange = { link = "@diff.delta" },
     DiffText = { fg = colors.text },
+
+    GitAdd = { link = "@diff.plus" },
+    GitChange = { link = "@diff.delta" },
+    GitDelete = { link = "@diff.minus" },
 
     -- Floating windows
     NormalFloat = { bg = colors.surface_hard, fg = colors.text_soft },
@@ -199,9 +207,35 @@ context {
     Constant = { link = "@constant" },
     Boolean = { link = "@boolean" },
 
+    Delimiter = { link = "@punctuation.delimiter" },
+
+    PreProc = { fg = colors.primary },
+
     Comment = { link = "@comment" },
     -- TODO: define todo, fix, etc :)
+    
+    -- vim Diagnostics
+    DiagnosticError = { fg=colors.error },
+    DiagnosticWarn = { fg=colors.warning },
+    DiagnosticHint = { fg=colors.primary },
+    DiagnosticInfo = { link = "DiagnosticHint" },
+
+    DiagnosticVirtualTextError = { link="DiagnosticError" },
+    DiagnosticVirtualTextWarn = { link="DiagnosticWarn" },
+    DiagnosticVirtualTextHint = { link="DiagnosticHint" },
+    DiagnosticVirtualTextInfo = { link = "DiagnosticInfo" },
+
+    DiagnosticUnderlineError = { underline=true, bg=colors.surface_error },
+    DiagnosticUnderlineWarn = { underline=true, bg=colors.surface_warning },
+    DiagnosticUnderlineHint = { underline=true, bg=colors.surface_primary },
+    DiagnosticUnderlineInfo = { link = "DiagnosticUnderlineHint" },
+
+    DiagnosticSignError = { fg=colors.error, bg=colors.surface_error },
+    DiagnosticSignWarn = { fg=colors.warning, bg=colors.surface_warning },
+    DiagnosticSignHint = { fg=colors.primary, bg=colors.surface_primary },
+    DiagnosticSignInfo = { link = "DiagnosticSignHint" },
 }
+
 
 
 -- treesitter
@@ -275,9 +309,9 @@ context {
     ["@keyword.directive"] = { link="@keyword" },
     ["@keyword.directive.define"] = { link="@keyword" },
 
-    -- TODO:
-    ["@punctuation.delimiter"] = { fg=colors.text_soft },
-    ["@punctuation.bracket"] = { fg=colors.text_soft },
+    ["@punctuation"] = { fg=colors.text_soft },
+    ["@punctuation.delimiter"] = { link="@punctuation" },
+    ["@punctuation.bracket"] = { link="@punctuation" },
     ["@punctuation.special"] = { link="@punctuation.bracket" },
 
     -- comment
@@ -409,6 +443,10 @@ end
         * Look at some of the features below.
 ]]
 
+-- featuring: plugin
+-- plugin: netrw
+-- example: 
+--  ...
 feat {
     id = "plugin_netrw",
     default = true,
@@ -419,6 +457,20 @@ feat {
             netrwDir = { link = "Directory" },
             netrwComment = { link = "@comment" },
             netrwLink = { fg=colors.primary, italic = true },
+        }
+    end
+}
+
+feat {
+    id = "plugin_lualine",
+    default = true,
+    callback = function(v)
+        if not v then return end
+
+        context {
+            LualineDiffAdded = {fg = colors.secondary},
+            LualineDiffChanged = {fg = colors.primary},
+            LualineDiffRemoved = {fg = colors.error}
         }
     end
 }
