@@ -8,7 +8,7 @@ end
 local transform = {}
 
 -- Lerps inbetween two colors on the oklch
--- color space. Each feild of the colors are interpolated
+-- color space. Each field of the colors are interpolated
 -- separatly with alpha of coresponding field in `opts`.
 ---@param c1 RGB
 ---@param c2 RGB

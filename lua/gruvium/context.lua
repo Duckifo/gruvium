@@ -64,6 +64,7 @@ context {
     -- TODO: tab line
 
     -- Cursor & position
+    Cursor = { reverse = true },
     CursorLine = { bg = colors.surface_soft },
     CursorColumn = { link = "CursorLine" },
     TermCursor = { bg = colors.text, fg = colors.surface },
@@ -89,7 +90,7 @@ context {
     FoldColumn = { link = "SignColumn" },
 
     -- Folds
-    Folded = { fg = colors.text_soft, bg = colors.surface_hard },
+    Folded = { fg = colors.text_blend },
 
     -- Windows & splits
     WinSeparator = { fg = colors.text },
@@ -355,6 +356,7 @@ context {
     ["@lsp.type.typeParameter"] = { link="@lsp.type.type" },
     ["@lsp.type.variable"] = { link="@variable" },
 
+    ["@lsp.typemod.keyword.documentation"] = { link="@comment" },
     ["@lsp.typemod.function.declaration"] = { link="@function" },
     ["@lsp.typemod.function.definition"] = { link="@function" },
     ["@lsp.typemod.method.declaration"] = { link="@function" },
@@ -367,22 +369,21 @@ context {
 --[[
 
     Contributing to language specific overrides:
-        1. Find or create the entry for language in the 
-        `language_overrides` table.
+        1. Find or create the entry for the language.
         2. Add treesitter overrides, make sure to suffix capture
         names with the language (e.g., `@function.lua`).
 ]]
 
-local language_overrides = {}
-language_overrides.c = {
+-- c/c++: {{{
+context {
     ["@keyword.directive.c"] = { fg=colors.primary },
+    ["@keyword.directive.cpp"] = { fg=colors.primary },
     ["@keyword.directive.define.c"] = { fg=colors.primary },
+    ["@keyword.directive.define.cpp"] = { fg=colors.primary },
     ["@keyword.import.c"] = { link="@keyword.directive.c" },
+    ["@keyword.import.cpp"] = { link="@keyword.directive.c" },
 }
-
-for _, o in pairs(language_overrides) do
-    context(o)
-end
+-- }}}
 
 -- }}}
 
@@ -409,10 +410,9 @@ end
         * Look at some of the features below.
 ]]
 
--- featuring: plugin
--- plugin: netrw
--- example: 
---  ...
+-- TODO: make C-like language preprocceses primary feat.
+-- e.g. GLSL.
+
 feat {
     id = "plugin_netrw",
     default = true,
@@ -441,6 +441,18 @@ feat {
     end
 }
 
+
+-- disable lsp strings to get string injections
+feat {
+    id = "disable_lsp_strings",
+    default = true,
+    callback = function(v)
+        if not v then return end
+        context {
+            ["@lsp.type.string"] = {},
+        }
+    end
+}
 
 -- disable lsp comment definitions, to get comment notations.
 feat {
@@ -513,6 +525,24 @@ feat {
         context_merge {
             ["Visual"] = addition
         }
+    end
+}
+
+
+-- Change the left side column background
+feat {
+    id = "left_column_background_color",
+    default = "blend",
+    callback = function(mode)
+        if mode == "contrast" then
+            context_merge {
+                LineNr = { bg = colors.surface_hard}
+            }
+        elseif mode == "blend" then
+            context_merge {
+                LineNr = { bg = colors.surface }
+            }
+        end
     end
 }
 
