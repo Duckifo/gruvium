@@ -13,32 +13,56 @@
 local colors = require("gruvium.palette").colors()
 local feat = require("gruvium.feature").feature
 
-
--- Gets vim highlight by id
-local function get(id)
+-- Gets vim highlight by id.
+local function getHl(id)
     return vim.api.nvim_get_hl(0, { name = id, link = false })
 end
 
 -- Merges two highlights. Takes highlight-name or table.
-local function merge(h1,h2)
-    if type(h1) == "string" then h1 = get(h1) or {} end
-    if type(h2) == "string" then h2 = get(h2) or {} end
+local function mergeHl(h1,h2)
+    if type(h1) == "string" then h1 = getHl(h1) or {} end
+    if type(h2) == "string" then h2 = getHl(h2) or {} end
 
     return vim.tbl_extend("force", h1, h2)
 end
 
--- apply passed capture map to vim
+
+-- apply passed capture map to vim.
+---@param map table<string, vim.api.keyset.highlight>
 local function context(map)
     for capture, highlight in pairs(map) do
         vim.api.nvim_set_hl(0, capture, highlight)
     end
 end
 
+-- Removes all the passed highlight groups from neovim's
+-- context.
+---@param groups string[]
+local function contextRemove(groups)
+    for _, capture in ipairs(groups) do
+        vim.api.nvim_set_hl(0, capture, {})
+    end
+end
+
 -- merge each capture with existing definition
--- and apply to vim
-local function context_merge(map)
+-- and apply to vim.
+---@param map table<string, vim.api.keyset.highlight>
+local function contextMerge(map)
     for capture, highlight in pairs(map) do
-        vim.api.nvim_set_hl(0, capture, merge(capture, highlight))
+        vim.api.nvim_set_hl(0, capture, mergeHl(capture, highlight))
+    end
+end
+
+-- remove the fields from the captures in the context.
+---@param map table<string, string[]>
+local function contextRemoveFields(map)
+    for capture, fields in pairs(map) do
+        local highlight = getHl(capture)
+        for _, field in ipairs(fields) do
+            highlight[field] = nil
+        end
+
+        vim.api.nvim_set_hl(0, capture, highlight)
     end
 end
 
@@ -86,7 +110,7 @@ context {
     LineNrAbove = { link = "LineNr" },
     LineNrBelow = { link = "LineNr" },
 
-    SignColumn = { fg = colors.text_blend },
+    SignColumn = { fg = colors.text_blend, bg = colors.surface_hard },
     FoldColumn = { link = "SignColumn" },
 
     -- Folds
@@ -366,13 +390,6 @@ context {
 -- }}}
 
 -- §2 Language specific overrides. {{{
---[[
-
-    Contributing to language specific overrides:
-        1. Find or create the entry for the language.
-        2. Add treesitter overrides, make sure to suffix capture
-        names with the language (e.g., `@function.lua`).
-]]
 
 -- c/c++: {{{
 context {
@@ -387,11 +404,11 @@ context {
 
 -- }}}
 
---§3 Features. {{{
+-- §3 Features. {{{
 --[[ 
     Features are, as the name suggests, additions to the 
     base colorscheme. Features includes option and plugin
-    customizations to the user.
+    customizations to the user. 
  
     Contributing to configuration features:
         1. Create a new feature with the `feat()` function. See
@@ -446,11 +463,14 @@ feat {
 feat {
     id = "disable_lsp_strings",
     default = true,
-    callback = function(v)
-        if not v then return end
-        context {
-            ["@lsp.type.string"] = {},
-        }
+    accepted = { true, false },
+
+    callback = function (v)
+        if v then
+            context { ["@lsp.type.string"] = {} }
+        else
+            context { ["@lsp.type.string"] = { link = "@string" } }
+        end
     end
 }
 
@@ -458,25 +478,25 @@ feat {
 feat {
     id = "disable_lsp_comments",
     default = true,
+    accepted = { true, false },
 
-    callback = function(v)
-        if not v then return end
-
-        context {
-            -- clear the lsp comment capture
-            ["@lsp.type.comment"] = {},
-        }
+    callback = function (v)
+        if v then
+            context { ["@lsp.type.comment"] = {} }
+        else
+            context { ["@lsp.type.comment"] = { link = "@comment" } }
+        end
     end
 }
 
 
 feat {
     id = "string_italic",
-    desc = "Enables italic strings.",
     default = true,
+    accepted = {true, false},
     
     callback = function(v)
-        context_merge {
+        contextMerge {
             ["@string"] = {italic=v}
         }
     end
@@ -486,9 +506,10 @@ feat {
     id = "comment_italic",
     desc = "Enables italic comments.",
     default = true,
+    accepted = {true, false},
     
     callback = function(v)
-        context_merge {
+        contextMerge {
             ["@comment"] = {italic=v}
         }
     end
@@ -496,33 +517,36 @@ feat {
 
 feat {
     id = "comment_highlight",
-    desc = "Highlights comments",
+    desc = "Highlights comments.",
     default = false,
+    accepted = {true, false},
 
     callback = function(v)
-        context_merge {
+        contextMerge {
             ["@comment"] = { fg = v and colors.warning or nil },
         }
     end
 }
 
+
 feat {
     id = "selection_background",
-    desc = "Selection background [reverse, primary]",
     default = "reverse",
+    accepted = { 
+        { "reverse", desc = "Reverses the background." }, 
+        { "primary", desc = "Uses the primary color (aka blue)." } 
+    },
 
     callback = function(mode)
         local addition
 
         if mode == "reverse" then
-            addition = { reverse = true }
+            addition = { reverse = true, bg = nil }
         elseif mode == "primary" then
-            addition = { bg = colors.surface_primary }
-        else
-            error("Invalid selection option.")
+            addition = { bg = colors.surface_primary, reverse = false }
         end
         
-        context_merge {
+        contextMerge {
             ["Visual"] = addition
         }
     end
@@ -531,21 +555,98 @@ feat {
 
 -- Change the left side column background
 feat {
-    id = "left_column_background_color",
+    id = "statuscolumn_background_color",
     default = "blend",
+    accepted = { 
+        "soft", 
+        "hard",
+        { "blend", desc = "The deafault background color." }
+    },
+
     callback = function(mode)
-        if mode == "contrast" then
-            context_merge {
-                LineNr = { bg = colors.surface_hard}
-            }
+        local surface
+
+        if mode == "soft" then
+            surface = colors.surface_soft
+        elseif mode == "hard" then
+            surface = colors.surface_hard
         elseif mode == "blend" then
-            context_merge {
-                LineNr = { bg = colors.surface }
+            surface = colors.surface
+        end
+
+        contextMerge {
+           LineNr = { bg = surface },
+            FoldColumn = { bg = surface },
+            SignColumn = { bg = surface }
+        }
+    end
+}
+
+
+feat {
+    id = "diagnostics_background",
+    desc = [[ The diagnostics background style. ]],
+    default = "blend",
+    accepted = {
+        { "none", desc = "Removes the diagnostic background compleatly." },
+        { "blend", desc = "Blends the background color and the diagnostics color." },
+        { "strong", desc = "Contrasts the diagnostic background color relative to the background." }
+    },
+
+    callback = function(v)
+        if v == "none" then
+            for _, group in ipairs({
+                "DiagnosticUnderlineHint",
+                "DiagnosticUnderlineInfo",
+                "DiagnosticUnderlineWarn",
+                "DiagnosticUnderlineError",
+            }) do
+                contextRemoveFields { [group] = { "bg" } }
+            end
+            return
+        elseif v == "blend" then
+            contextMerge {
+                DiagnosticUnderlineHint = { bg = colors.surface_primary },
+                DiagnosticUnderlineInfo = { bg = colors.surface_primary },
+                DiagnosticUnderlineWarn = { bg = colors.surface_warning},
+                DiagnosticUnderlineError = { bg = colors.surface_error },
             }
+        elseif v == "strong" then
+            contextMerge {
+                DiagnosticUnderlineHint = { bg = colors.primary, fg=colors.surface },
+                DiagnosticUnderlineInfo = { bg = colors.primary, fg=colors.surface },
+                DiagnosticUnderlineWarn = { bg = colors.warning, fg=colors.surface},
+                DiagnosticUnderlineError = { bg = colors.error, fg=colors.surface},
+            }
+        end
+
+    end
+}
+
+feat {
+    id = "diagnostics_underline",
+    desc = [[ The diagnostic underline style. ]],
+    default = "none",
+    accepted = {
+        { "none", desc = "Removes the diagnostic underline compleatly." },
+        { "underline", desc = "Underlines diagnostics with the usuall straight underline." },
+        { "undercurl", desc = "Undercurls diagnostics with the squigely line." }
+    },
+    callback = function(v)
+        for _, group in ipairs({
+            "DiagnosticUnderlineHint",
+            "DiagnosticUnderlineInfo",
+            "DiagnosticUnderlineWarn",
+            "DiagnosticUnderlineError",
+        }) do
+            contextMerge { [group] = { 
+                underline = v == "underline",
+                undercurl = v == "undercurl"
+            } }
         end
     end
 }
 
 -- }}}
 
--- vim: set fdm=marker:
+-- vim: set fdm=marker :
