@@ -7,9 +7,9 @@
         * <https://observablehq.com/@coulterg/oklab-oklch-color-functions>.
 ]]
 
----@alias RGB {r:number, g:number, b:number}
----@alias Lab {L:number, a:number, b:number}
----@alias Lch {L:number, c:number, h:number}
+---@alias gruvium.RGB {r:number, g:number, b:number}
+---@alias gruvium.Lab {L:number, a:number, b:number}
+---@alias gruvium.Lch {L:number, c:number, h:number}
 
 
 local function cbrt(x)
@@ -17,8 +17,8 @@ local function cbrt(x)
 end
 
 
----@param sRGB RGB
----@return RGB linear
+---@param sRGB gruvium.RGB
+---@return gruvium.RGB linear
 function sRGB_to_linear(sRGB)
     local function sRGBchannel_to_linear(c)
         if c <= 0.04045 then return c/12.92 end
@@ -32,8 +32,8 @@ function sRGB_to_linear(sRGB)
     }
 end
 
----@param linear RGB
----@return RGB sRGB
+---@param linear gruvium.RGB
+---@return gruvium.RGB sRGB
 function linear_to_sRGB(linear)
     local function linear_to_sRGBchannel(c)
         if c <= 0.0031308 then
@@ -52,8 +52,8 @@ end
 
 -- Original code sample from:
 -- <https://bottosson.github.io/posts/oklab/#converting-from-linear-srgb-to-oklab>
----@param c RGB
----@return Lab
+---@param c gruvium.RGB
+---@return gruvium.Lab
 function linear_to_OkLab(c)
     local l = 0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b
 	local m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b
@@ -73,8 +73,8 @@ end
 
 -- Original code sample from:
 -- <https://bottosson.github.io/posts/oklab/#converting-from-linear-srgb-to-oklab>
----@param c Lab
----@return RGB
+---@param c gruvium.Lab
+---@return gruvium.RGB
 function OkLab_to_linear(c)
     local l_ = c.L + 0.3963377774 * c.a + 0.2158037573 * c.b
     local m_ = c.L - 0.1055613458 * c.a - 0.0638541728 * c.b
@@ -93,8 +93,8 @@ end
 
 -- Original code sample:
 -- <https://observablehq.com/@coulterg/oklab-oklch-color-functions#oklab_to_oklch>
----@param c Lab
----@return Lch
+---@param c gruvium.Lab
+---@return gruvium.Lch
 function OkLab_to_OkLch(c)
     local C = math.sqrt(c.a * c.a + c.b * c.b)
     local h = math.atan2(c.b, c.a) * 180 / math.pi
@@ -109,8 +109,8 @@ end
 
 -- Original code sample:
 -- <https://observablehq.com/@coulterg/oklab-oklch-color-functions#oklch_to_oklab>
----@param c Lch
----@return Lab
+---@param c gruvium.Lch
+---@return gruvium.Lab
 function OkLch_to_OkLab(c)
     local hRad = c.h * math.pi / 180
     return {
@@ -122,8 +122,8 @@ end
 
 local OkLch = {}
 
----@param c RGB
----@return Lch
+---@param c gruvium.RGB
+---@return gruvium.Lch
 function OkLch.sRGB_to_OkLch(c)
     return OkLab_to_OkLch(
         linear_to_OkLab(
@@ -132,8 +132,8 @@ function OkLch.sRGB_to_OkLch(c)
     )
 end
 
----@param c Lch
----@return RGB
+---@param c gruvium.Lch
+---@return gruvium.RGB
 function OkLch.OkLch_to_sRGB(c)
     return linear_to_sRGB(
         OkLab_to_linear(

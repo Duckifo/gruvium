@@ -1,7 +1,7 @@
 local hexrgb = {}
 
 ---@param hex string
----@return RGB
+---@return gruvium.RGB
 function hexrgb.hex_to_sRGB(hex)
     local r,g,b = hex:match('#?(..)(..)(..)')
     assert(r and g and b, "Invalid hex string.")
@@ -16,7 +16,7 @@ function hexrgb.hex_to_sRGB(hex)
     }
 end
 
----@param sRGB RGB
+---@param sRGB gruvium.RGB
 ---@return string
 function hexrgb.sRGB_to_hex(sRGB)
     local function clamp(x)

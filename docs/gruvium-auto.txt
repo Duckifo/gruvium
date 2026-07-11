@@ -1,0 +1,116 @@
+*gruvium-auto.txt*              Generated feature docs for gruvium.
+
+===================================================================
+                                            *gruvium-auto-features*
+
+  Features are a options that changes behavoir and or visuals of 
+  gruvium-colorscheme via vims global state. Each feature has an 
+  ID which can be sufixed to `gruvium_<ID>` To find the feature 
+  global index: `:let g:gruvium_<id> = <accepted-value>`. Bellow 
+  is a table an auto generated table of all avalable features. 
+
+
+
+-------------------------------------------------------------------
+                          *gruvium-auto-features.comment_highlight*
+   Id: comment_highlight                <gruvium_comment_highlight>
+   Default: `false`
+   Description: Highlights comments.
+
+
+
+-------------------------------------------------------------------
+                             *gruvium-auto-features.comment_italic*
+   Id: comment_italic                      <gruvium_comment_italic>
+   Default: `true`
+   Description: Enables italic comments.
+
+
+
+-------------------------------------------------------------------
+                     *gruvium-auto-features.diagnostics_background*
+   Id: diagnostics_background      <gruvium_diagnostics_background>
+   Default: `blend`
+   Description: The diagnostics background style. 
+
+   Accepted-Values:
+       `none` - Removes the diagnostic background compleatly.
+
+       `blend` - Blends the background color and the diagnostics 
+        color.
+
+       `strong` - Contrasts the diagnostic background color 
+        relative to the background.
+
+
+
+-------------------------------------------------------------------
+                      *gruvium-auto-features.diagnostics_underline*
+   Id: diagnostics_underline        <gruvium_diagnostics_underline>
+   Default: `none`
+   Description: The diagnostic underline style. 
+
+   Accepted-Values:
+       `none` - Removes the diagnostic underline compleatly.
+
+       `underline` - Underlines diagnostics with the usuall 
+        straight underline.
+
+       `undercurl` - Undercurls diagnostics with the squigely line.
+
+
+
+-------------------------------------------------------------------
+                       *gruvium-auto-features.disable_lsp_comments*
+   Id: disable_lsp_comments          <gruvium_disable_lsp_comments>
+   Default: `true`
+
+
+-------------------------------------------------------------------
+                        *gruvium-auto-features.disable_lsp_strings*
+   Id: disable_lsp_strings            <gruvium_disable_lsp_strings>
+   Default: `true`
+
+
+-------------------------------------------------------------------
+                             *gruvium-auto-features.plugin_lualine*
+   Id: plugin_lualine                      <gruvium_plugin_lualine>
+   Default: `true`
+
+
+-------------------------------------------------------------------
+                               *gruvium-auto-features.plugin_netrw*
+   Id: plugin_netrw                          <gruvium_plugin_netrw>
+   Default: `true`
+
+
+-------------------------------------------------------------------
+                       *gruvium-auto-features.selection_background*
+   Id: selection_background          <gruvium_selection_background>
+   Default: `reverse`
+   Accepted-Values:
+       `reverse` - Reverses the background.
+
+       `primary` - Uses the primary color (aka blue).
+
+
+
+-------------------------------------------------------------------
+              *gruvium-auto-features.statuscolumn_background_color*
+   Id: statuscolumn_background_color  <gruvium_statuscolumn_background_color>
+   Default: `blend`
+   Accepted-Values:
+       `soft`
+       `hard`
+       `blend` - The deafault background color.
+
+
+
+-------------------------------------------------------------------
+                              *gruvium-auto-features.string_italic*
+   Id: string_italic                        <gruvium_string_italic>
+   Default: `true`
+
+
+
+ vim:tw=78:ts=8:noet:ft=help:norl: 

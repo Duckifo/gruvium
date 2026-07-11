@@ -10,10 +10,10 @@ local transform = {}
 -- Lerps inbetween two colors on the oklch
 -- color space. Each field of the colors are interpolated
 -- separatly with alpha of coresponding field in `opts`.
----@param c1 RGB
----@param c2 RGB
+---@param c1 gruvium.RGB
+---@param c2 gruvium.RGB
 ---@param opts { L: number, c: number, h: number }
----@return RGB
+---@return gruvium.RGB
 function transform.shift_sRGB(c1, c2, opts)
     local c1_oklch = oklch.sRGB_to_OkLch(c1)
     local c2_oklch = oklch.sRGB_to_OkLch(c2)
@@ -25,9 +25,9 @@ function transform.shift_sRGB(c1, c2, opts)
 end
 
 ---@see transform.shift_sRGB
----@param c1 RGB | string
----@param c2 RGB | string
----@param opts Lch
+---@param c1 gruvium.RGB | string
+---@param c2 gruvium.RGB | string
+---@param opts gruvium.Lch
 ---@return string
 function transform.shift(c1, c2, opts)
     if type(c1) == "string" then c1 = hex.hex_to_sRGB(c1) end

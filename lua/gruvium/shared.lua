@@ -3,9 +3,9 @@ local Shared = {}
 -- Checks that obj is of passed type/s. If it is then function
 -- returns obj otherwise throws error.
 ---@generic T
----@param obj T
+---@param obj T?
 ---@param t type | type[]
----@return T
+---@return T - ?
 function Shared.expect(obj,t)
     local success = false
 

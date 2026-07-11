@@ -1,5 +1,5 @@
 -- lualine theme intergration for gruvium theme.
--- See link for more information on lualine themes:
+-- See link for more information on lualine themes.
 -- <https://github.com/nvim-lualine/lualine.nvim/wiki/Writing-a-theme>
 
 local colors = require("gruvium.palette").colors()
