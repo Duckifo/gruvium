@@ -13,59 +13,12 @@
 local colors = require("gruvium.palette").colors()
 local feat = require("gruvium.feature").feature
 
--- Gets vim highlight by id.
-local function getHl(id)
-    return vim.api.nvim_get_hl(0, { name = id, link = false })
-end
-
--- Merges two highlights. Takes highlight-name or table.
-local function mergeHl(h1,h2)
-    if type(h1) == "string" then h1 = getHl(h1) or {} end
-    if type(h2) == "string" then h2 = getHl(h2) or {} end
-
-    return vim.tbl_extend("force", h1, h2)
-end
-
-
--- apply passed capture map to vim.
----@param map table<string, vim.api.keyset.highlight>
-local function context(map)
-    for capture, highlight in pairs(map) do
-        vim.api.nvim_set_hl(0, capture, highlight)
-    end
-end
-
--- Removes all the passed highlight groups from neovim's
--- context.
----@param groups string[]
-local function contextRemove(groups)
-    for _, capture in ipairs(groups) do
-        vim.api.nvim_set_hl(0, capture, {})
-    end
-end
-
--- merge each capture with existing definition
--- and apply to vim.
----@param map table<string, vim.api.keyset.highlight>
-local function contextMerge(map)
-    for capture, highlight in pairs(map) do
-        vim.api.nvim_set_hl(0, capture, mergeHl(capture, highlight))
-    end
-end
-
--- remove the fields from the captures in the context.
----@param map table<string, string[]>
-local function contextRemoveFields(map)
-    for capture, fields in pairs(map) do
-        local highlight = getHl(capture)
-        for _, field in ipairs(fields) do
-            highlight[field] = nil
-        end
-
-        vim.api.nvim_set_hl(0, capture, highlight)
-    end
-end
-
+local hltools = require("gruvium.highlights")
+local context = hltools.context
+local contextMerge = hltools.contextMerge
+local contextRemove = hltools.contextRemove
+local contextGet = hltools.get
+local contextUndefined = hltools.undefined
 
 -- §1 Generic setup for all languages. {{{
 
@@ -315,12 +268,14 @@ context {
     ["@comment.note"] = { fg=colors.tertiary, reverse=true, bold = true },
 
     -- markup
+    ["@label"] = { fg = colors.tertiary },
+
     ["@markup.strong"] = { bold=true },
     ["@markup.italic"] = { italic=true },
     ["@markup.strikethrough"] = { strikethrough=true },
     ["@markup.underline"] = { underline=true },
 
-    ["@markup.heading"] = { fg=colors.primary, bg=colors.surface_primary },
+    ["@markup.heading"] = { fg=colors.primary, bold = true },
     ["@markup.heading.1"] = { link="@markup.heading" },
     ["@markup.heading.2"] = { link="@markup.heading" },
     ["@markup.heading.3"] = { link="@markup.heading" },
@@ -333,7 +288,7 @@ context {
 
     ["@markup.link"] = { link="@text.url" },
     ["@markup.link.url"] = { link="@markup.link" },
-    ["@markup.link.label"] = { fg=colors.primary },
+    ["@markup.link.label"] = { link="@label" },
 
     ["@markup.raw"] = { fg=colors.secondary },
     ["@markup.raw.block"] = { link = "@markup.raw" },
@@ -381,6 +336,7 @@ context {
     ["@lsp.type.variable"] = { link="@variable" },
 
     ["@lsp.typemod.keyword.documentation"] = { link="@comment" },
+
     ["@lsp.typemod.function.declaration"] = { link="@function" },
     ["@lsp.typemod.function.definition"] = { link="@function" },
     ["@lsp.typemod.method.declaration"] = { link="@function" },
@@ -406,25 +362,20 @@ context {
 
 -- §3 Features. {{{
 --[[ 
-    Features are, as the name suggests, additions to the 
-    base colorscheme. Features includes option and plugin
-    customizations to the user. 
+    Features are additions to the base colorscheme. Features
+    includes option and plugin customizations to the user.
+    Features are implemented using the `feat()` function to
+    get proper auto documentation.
  
     Contributing to configuration features:
-        1. Create a new feature with the `feat()` function. See
-        implementation for details.
 
-        2. Be aware that your feature could overlap with the static
-        highlight bindings. The static bindings should be neutral. 
-        Thus resolve potential conflicts by editing the static 
-        bindings to be neutral state.
-
-        3. Features may also overlap with each other. Avoid hardcoding
-        values - use the `merge()` (or `context_merge()`) function instead 
-        to extend existing highlight definitions. Refer to its implementation 
-        (top of file) for details.
-
-        * Look at some of the features below.
+        1. Create a new feature with the `feat()` function.
+        See implementation for details.
+            
+        2. Avoid hard coding values to an extent. The static
+        context defines the base for what features build
+        upon. Use helper functions like `contextMerge()` and
+        `contextGet()`.
 ]]
 
 -- TODO: make C-like language preprocceses primary feat.
@@ -461,13 +412,13 @@ feat {
 
 -- disable lsp strings to get string injections
 feat {
-    id = "disable_lsp_strings",
-    default = true,
+    id = "lsp_strings",
+    default = false,
     accepted = { true, false },
 
     callback = function (v)
-        if v then
-            context { ["@lsp.type.string"] = {} }
+        if not v then
+            contextRemove { "@lsp.type.string" }
         else
             context { ["@lsp.type.string"] = { link = "@string" } }
         end
@@ -476,13 +427,13 @@ feat {
 
 -- disable lsp comment definitions, to get comment notations.
 feat {
-    id = "disable_lsp_comments",
-    default = true,
+    id = "lsp_comments",
+    default = false,
     accepted = { true, false },
 
     callback = function (v)
-        if v then
-            context { ["@lsp.type.comment"] = {} }
+        if not v then
+            contextRemove { "@lsp.type.comment" }
         else
             context { ["@lsp.type.comment"] = { link = "@comment" } }
         end
@@ -498,6 +449,21 @@ feat {
     callback = function(v)
         contextMerge {
             ["@string"] = {italic=v}
+        }
+    end
+}
+
+feat {
+    id = "string_background",
+    desc = "When true strings have a green background.",
+    default = true,
+    accepted = {true, false},
+    
+    callback = function(v)
+        contextMerge {
+            ["@string"] = {
+                bg = v and colors.surface_secondary or contextUndefined,
+            }
         }
     end
 }
@@ -528,6 +494,35 @@ feat {
     end
 }
 
+feat {
+    id = "function_definition_background",
+    default = false,
+    accepted = {true, false},
+    callback = function(v)
+        contextMerge {
+            ["@function"] = { bg = v and colors.surface_primary or contextUndefined }
+        }
+    end
+}
+
+feat {
+    id = "function_call_style",
+    default = "text",
+    accepted = { 
+        {"colored", desc = "Matches calls to function defnitions."},
+        {"text", desc = "Don't highlight function calls." }
+    },
+
+    callback = function(v)
+        contextMerge {
+            ["@function.call"] = { 
+                link = v == "colored" and "@function" or nil,
+                fg = v == "text" and colors.text_soft or nil
+            }
+        } 
+    end
+}
+
 
 feat {
     id = "selection_background",
@@ -538,7 +533,7 @@ feat {
     },
 
     callback = function(mode)
-        local addition
+        local addition = {}
 
         if mode == "reverse" then
             addition = { reverse = true, bg = nil }
@@ -601,7 +596,7 @@ feat {
                 "DiagnosticUnderlineWarn",
                 "DiagnosticUnderlineError",
             }) do
-                contextRemoveFields { [group] = { "bg" } }
+                contextMerge { [group] = { bg = contextUndefined } }
             end
             return
         elseif v == "blend" then
@@ -622,6 +617,7 @@ feat {
 
     end
 }
+
 
 feat {
     id = "diagnostics_underline",
