@@ -119,7 +119,6 @@ function FeatureModule.feature(opts)
         end
     end
     
-
     local success, err = pcall(callback, option)
     if not success then 
         failed_to_load_feature_warn(id, "Caught error in feature callback.\n"..err)
@@ -131,8 +130,9 @@ function FeatureModule.feature(opts)
         id = id,
         desc = opts.desc,
         default = opts.default,
-        accepted = accepted_values or {},
+        accepted = accepted_values or {}
     }
+
     FeatureModule.registry[entry.id] = entry
 end
 
@@ -151,5 +151,6 @@ function FeatureModule.sortedRegistry()
 
     return out
 end
+
 
 return FeatureModule

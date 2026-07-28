@@ -1,5 +1,5 @@
 -- gruvium/docs.lua
---
+
 -- This module generate feature vimdocs based of the
 -- registered features. 
 local doc = {}
@@ -10,10 +10,13 @@ local featureMod = require("gruvium.feature")
 
 -- {{{ Helper functions
 
+-- Split string at each separator and return an array of the
+-- parts. Uses lua match, so effected characters needs to be
+-- escaped if used.
+---@param inputstr string
+---@param sep      string
+---@return string[]
 local function stringSplit(inputstr, sep)
-    if sep == nil then
-        sep = "%s"
-    end
     local t = {}
     for str in string.gmatch(inputstr, "([^" .. sep .. "]+)") do
         table.insert(t, str)
@@ -21,16 +24,14 @@ local function stringSplit(inputstr, sep)
     return t
 end
 
-local function stringInsert(s, i, a)
-    return s:sub(1,i)..a..s:sub(i+1)
-end
-
-local function linesJoin(lines)
-    local out = ""
-    for _, line in ipairs(lines) do
-        out = out .. line .. "\n"
-    end
-    return out
+--- Inserts a string token at index in the passed string and
+--- returns the result.
+---@param string string
+---@param index  int
+---@param token  string
+---@return string
+local function stringInsert(string, index, token)
+    return string:sub(1,index)..token..string:sub(index+1)
 end
 
 -- Append and suffix the star (`*`) character to the passed
@@ -40,6 +41,7 @@ local function star(s)
 end
 
 -- Align respective parameter to the extreme left and -right.
+--
 local function expand(left, right)
     local pad = doc.width - #left - #right
     if pad < 1 then pad = 1 end
@@ -57,7 +59,7 @@ local function indent(s, map)
         lines[i] = stringInsert(lines[i], 0, (" "):rep(indent))      
     end
 
-    return linesJoin(lines)
+    return table.concat(lines)
 end
 
 -- Returns a trimmed paragraph and folded version of the passed string.
@@ -130,10 +132,13 @@ local function features()
         expand("", star(doc.ident.."-features")),
         "",
         indent(paragraph([[ 
-        Features are a options that changes behavoir and or visuals of gruvium-colorscheme
-         via vims global state. Each feature has an ID which can be sufixed to `gruvium_<ID>`
-         To find the feature global index: `:let g:gruvium_<id> = <accepted-value>`. Bellow is a table 
-         an auto generated table of all avalable features.
+            To be concise features are properties of the theme.
+            You modify your theme through features. To change a
+            feature you use global vim variables. Bellow is a
+            list of auto generated feature docs. Most features
+            should have sufficient documentation, but if
+            anything is unclear please feel free to report it to
+            the github page.
         ]], 2), {2}),
         "", ""
     })
@@ -181,7 +186,7 @@ function doc.makeVimdocs(outpath)
     extend(sample, features())
     extend(sample, footer())
 
-    local out = linesJoin(sample)
+    local out = table.concat(sample)
 
     local f = assert(io.open(outpath, "w"), "Failed to open file at '"..outpath.."'.")
     f:write(out)

@@ -18,14 +18,14 @@ local context = hltools.context
 local contextMerge = hltools.contextMerge
 local contextRemove = hltools.contextRemove
 local contextGet = hltools.get
-local contextUndefined = hltools.undefined
+local undefined = hltools.undefined
 
 -- §1 Generic setup for all languages. {{{
 
 -- vim
 context {
     -- Core editor surface
-    Normal = { bg = colors.surface },
+    Normal = { bg = colors.surface, fg = colors.text },
     NormalNC = { link = "Normal" },
     EndOfBuffer = { fg = colors.text_blend },
     NonText = { fg = colors.text_blend },
@@ -34,11 +34,12 @@ context {
 
     -- Status line
     StatusLine = { fg=colors.text_muted, bg=colors.surface_hard },
-    StatusLineNC = { link="StatusLine" },
-    StatusLineTerm = { link="StatusLine" },
+    StatusLineNC = { link="StatusLine" }, StatusLineTerm = { link="StatusLine" },
     StatusLineTermNC = { link="StatusLineNC" },
 
-    -- TODO: tab line
+    TabLine = { fg=colors.text_muted, bg=colors.surface_hard, undercurl = true },
+    TabLineFill = { link = "LineNr" },
+    TabLineSel = { fg=colors.text, bg=colors.surface, bold = true},
 
     -- Cursor & position
     Cursor = { reverse = true },
@@ -151,6 +152,7 @@ context {
     Constant = { link = "@constant" },
     Boolean = { link = "@boolean" },
 
+    MatchParen = { fg = colors.tertiary },
     Delimiter = { link = "@punctuation.delimiter" },
 
     PreProc = { fg = colors.primary },
@@ -304,7 +306,8 @@ context {
 
     -- text
     ["@text"] = { fg=colors.text },
-    ["@text.uri"] = { fg=colors.text_hard, underline=true },
+    ["@text.url"] = { fg=colors.text_hard, undercurl=true },
+    ["@text.uri"] = { link = "@text.url" },
 }
 
 
@@ -406,6 +409,20 @@ feat {
             LualineDiffChange = {fg = colors.primary},
             LualineDiffDelete = {fg = colors.error}
         }
+
+        -- Set the lualine theme.
+        require("lualine").setup { options = { theme = "gruvium" } }
+    end
+}
+
+feat {
+    id = "plugin_render_markdowan_nvim",
+    default = true,
+    accepted = { true, false },
+    callback = function(v)
+        if not v then return end
+        
+        -- TODO: add cool headings
     end
 }
 
@@ -462,7 +479,7 @@ feat {
     callback = function(v)
         contextMerge {
             ["@string"] = {
-                bg = v and colors.surface_secondary or contextUndefined,
+                bg = v and colors.surface_secondary or undefined,
             }
         }
     end
@@ -500,7 +517,7 @@ feat {
     accepted = {true, false},
     callback = function(v)
         contextMerge {
-            ["@function"] = { bg = v and colors.surface_primary or contextUndefined }
+            ["@function"] = { bg = v and colors.surface_primary or undefined }
         }
     end
 }
@@ -551,6 +568,7 @@ feat {
 -- Change the left side column background
 feat {
     id = "statuscolumn_background_color",
+
     default = "blend",
     accepted = { 
         "soft", 
@@ -570,7 +588,7 @@ feat {
         end
 
         contextMerge {
-           LineNr = { bg = surface },
+            LineNr = { bg = surface },
             FoldColumn = { bg = surface },
             SignColumn = { bg = surface }
         }
@@ -582,13 +600,14 @@ feat {
     id = "diagnostics_background",
     desc = [[ The diagnostics background style. ]],
     default = "blend",
+
     accepted = {
         { "none", desc = "Removes the diagnostic background compleatly." },
         { "blend", desc = "Blends the background color and the diagnostics color." },
-        { "strong", desc = "Contrasts the diagnostic background color relative to the background." }
+        { "strong", desc = "Uses the brightest colors as background.." }
     },
 
-    callback = function(v)
+    callback = function(v, opts)
         if v == "none" then
             for _, group in ipairs({
                 "DiagnosticUnderlineHint",
@@ -596,7 +615,7 @@ feat {
                 "DiagnosticUnderlineWarn",
                 "DiagnosticUnderlineError",
             }) do
-                contextMerge { [group] = { bg = contextUndefined } }
+                contextMerge { [group] = { bg = undefined } }
             end
             return
         elseif v == "blend" then
@@ -628,6 +647,7 @@ feat {
         { "underline", desc = "Underlines diagnostics with the usuall straight underline." },
         { "undercurl", desc = "Undercurls diagnostics with the squigely line." }
     },
+
     callback = function(v)
         for _, group in ipairs({
             "DiagnosticUnderlineHint",
