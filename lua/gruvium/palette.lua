@@ -24,6 +24,8 @@ local palette = {}
 ---@field warning string
 ---@field error string
 
+
+
 ---@return gruvium.palette
 function palette.dark()
     local primary = "#83a598"
@@ -69,19 +71,19 @@ end
 
 ---@return gruvium.palette
 function palette.light()
-    local primary = "#458588"
-    local secondary = "#98971a"
-    local tertiary = "#b16286"
-    local warning = "#d65d0e"
-    local error = "#cc241d"
+    local primary = "#83a598"
+    local secondary = "#b9bb26"
+    local tertiary = "#d3869b"
+    local warning = "#fe8019"
+    local error = "#fb4934"
     local background = "#fbf1c7"
 
     -- Weights for interpolation between foreground
     -- and background color in OkLch color space.
     local weights = {
-        L = 0.8,
-        c = 0.8,
-        h = 0.4
+        L = 0.9,
+        c = 0.55,
+        h = 0.7
     }
 
     ---@type gruvium.palette
