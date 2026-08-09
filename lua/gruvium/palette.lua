@@ -1,4 +1,4 @@
-local transform = require("gruvium.colorspace.transform")
+local transform = require("gruvium.framework.colorspace.transform")
 local palette = {}
 
 ---@class (exact) gruvium.palette 
@@ -24,8 +24,6 @@ local palette = {}
 ---@field warning string
 ---@field error string
 
-
-
 ---@return gruvium.palette
 function palette.dark()
     local primary = "#83a598"
@@ -39,7 +37,7 @@ function palette.dark()
     -- and background color in OkLch color space.
     local weights = {
         L = 0.7,
-        c = 0.8,
+        c = 0.85,
         h = 0.25
     }
 
@@ -47,7 +45,7 @@ function palette.dark()
     return {
         text = "#ebdbb2",
         text_hard = "#fbf1c7",
-        text_soft = "#d5c4a1",
+        text_soft = "#c7b794",
         text_muted = "#928374",
         text_blend = "#665c54",
 

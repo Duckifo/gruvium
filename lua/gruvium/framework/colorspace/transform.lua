@@ -1,5 +1,5 @@
-local hex = require("gruvium.colorspace.hexrgb")
-local oklch = require("gruvium.colorspace.oklch")
+local hex = require("gruvium.framework.colorspace.hexrgb")
+local oklch = require("gruvium.framework.colorspace.oklch")
 
 local function lerp(a,b,t)
     return a + (b - a) * t

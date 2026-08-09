@@ -1,42 +1,30 @@
---[[ context.lua
+-- gruvium/mappings.lua ~
+-- This file includes static bindings for all vim-UI and
+-- tree-sitter queries. Language specific bindings are at
+-- the bottom of the file.
 
-    This file defines all neovim color groups, treesitter
-    capture groups and supported plugin color groups. Organized
-    into three chapters:
-        §1 Generic setup for all languages.
-        §2 Language specific overrides.
-        §3 Features.
-
-    (Search for `§n` to find said chapter)
-]]
-
+local Highlight = require("gruvium.framework.highlight")
+local Set = Highlight.Context
 local colors = require("gruvium.palette").colors()
-local feat = require("gruvium.feature").feature
 
-local hltools = require("gruvium.highlights")
-local context = hltools.context
-local contextMerge = hltools.contextMerge
-local contextRemove = hltools.contextRemove
-local contextGet = hltools.get
-local undefined = hltools.undefined
-
--- §1 Generic setup for all languages. {{{
-
--- vim
-context {
+-- {{{ Core editor
+Set {
     -- Core editor surface
     Normal = { bg = colors.surface, fg = colors.text },
     NormalNC = { link = "Normal" },
     EndOfBuffer = { fg = colors.text_blend },
     NonText = { fg = colors.text_blend },
     Whitespace = { fg = colors.text_blend },
-    Special = { fg = colors.primary, bg=colors.surface_primary },
+    Special = { fg = colors.primary },
 
     -- Status line
-    StatusLine = { fg=colors.text_muted, bg=colors.surface_hard },
-    StatusLineNC = { link="StatusLine" }, StatusLineTerm = { link="StatusLine" },
+    StatusLine = { fg=colors.surface_hard, bg=colors.text_soft },
+    StatusLineNC = { fg=colors.text, bg=colors.surface_soft }, 
+    StatusLineTerm = { link="StatusLine" },
     StatusLineTermNC = { link="StatusLineNC" },
 
+    -- Tabline
+    -- TODO: remove personal scheme.
     TabLine = { fg=colors.text_muted, bg=colors.surface_hard, undercurl = true },
     TabLineFill = { link = "LineNr" },
     TabLineSel = { fg=colors.text, bg=colors.surface, bold = true},
@@ -56,24 +44,22 @@ context {
     IncSearch = { link = "Search" },
     Substitute = { link = "Search" },
 
-    ColorColumn = { bg = colors.surface_hard },
-    QuickFixLine = { fg = colors.text, bg = colors.surface_primary },
-
     -- Line numbers & columns
     LineNr = { fg = colors.text_blend },
     LineNrAbove = { link = "LineNr" },
     LineNrBelow = { link = "LineNr" },
 
-    SignColumn = { fg = colors.text_blend, bg = colors.surface_hard },
+    SignColumn = { fg = colors.text_blend },
     FoldColumn = { link = "SignColumn" },
-
+     
     -- Folds
     Folded = { fg = colors.text_blend },
 
     -- Windows & splits
-    WinSeparator = { fg = colors.text },
+    WinSeparator = { fg = colors.text_muted },
 
     -- Messages & command area
+    -- TODO: check bindings, feature?
     MsgArea = { fg = colors.text },
     MsgSeparator = { fg = colors.surface, bg = colors.text },
     MoreMsg = { fg = colors.text },
@@ -136,9 +122,9 @@ context {
     Statement = { link = "@keyword" },
     Conditional = { link = "@keyword.conditional" },
     Repeat = { link = "@keyword.repeat" },
-    Label = { link = "@keyword" }, -- TODO: can link to something else?
     Operator = { link = "@operator" },
     Exeption = { link = "@keyword.exeption" },
+    Label = { link = "@label" },
 
     Type = { link = "@type" },
     Storageclass = { link = "@type" }, -- TODO: can link to somehting else?
@@ -180,14 +166,17 @@ context {
     DiagnosticSignWarn = { fg=colors.warning, bg=colors.surface_warning },
     DiagnosticSignHint = { fg=colors.primary, bg=colors.surface_primary },
     DiagnosticSignInfo = { link = "DiagnosticSignHint" },
+
+    -- Misc.
+    ColorColumn = { bg = colors.surface_hard },
+    QuickFixLine = { fg = colors.text, bg = colors.surface_primary },
 }
+-- }}}
 
-
-
--- treesitter
-context {
+-- {{{ Treesitter
+Set {
     -- variable
-    ["@variable"] = { fg=colors.text_soft },
+    ["@variable"] = { fg=colors.text },
     ["@variable.builtin"] = { link="@variable" },
     ["@variable.parameter"] = { link="@variable" },
     ["@variable.parameter.builtin"] = { link="@variable" },
@@ -228,7 +217,7 @@ context {
 
     -- function
     ["@function"] = { fg=colors.primary, bg=colors.surface_primary },
-    ["@function.call"] = { fg=colors.text_soft },
+    ["@function.call"] = { fg=colors.text },
 
     ["@function.builtin"] = { fg=colors.text, bold=true },
     ["@function.macro"] = { link="@function.call" },
@@ -239,7 +228,7 @@ context {
     ["@operator"] = { fg=colors.text_soft },
 
     -- keywords
-    ["@keyword"] = { fg=colors.text },
+    ["@keyword"] = { fg=colors.text_muted },
     ["@keyword.coroutine"] = { link="@keyword" },
     ["@keyword.function"] = { link="@keyword" },
     ["@keyword.operator"] = { link="@keyword" },
@@ -261,7 +250,7 @@ context {
     ["@punctuation.special"] = { link="@punctuation.bracket" },
 
     -- comment
-    ["@comment"] = { fg=colors.text_muted },
+    ["@comment"] = { fg=colors.text_soft },
     ["@comment.documentation"] = { link="@comment" },
 
     ["@comment.error"] = { fg=colors.error, reverse=true, bold = true},
@@ -310,10 +299,7 @@ context {
     ["@text.uri"] = { link = "@text.url" },
 }
 
-
-
--- treesitter lsp
-context {
+Set {
     ["@lsp.type.class"] = { link="@type" },
     ["@lsp.type.comment"] = { link="@comment" },
     ["@lsp.type.decorator"] = { link="@attribute" }, -- look into
@@ -345,13 +331,13 @@ context {
     ["@lsp.typemod.method.declaration"] = { link="@function" },
     ["@lsp.typemod.method.definition"] = { link="@function" },
 }
-
 -- }}}
 
--- §2 Language specific overrides. {{{
+-- {{{ Language specific
 
--- c/c++: {{{
-context {
+-- {{{ C and C++
+Set {
+    -- Makes preprocessors highlighted in blue.
     ["@keyword.directive.c"] = { fg=colors.primary },
     ["@keyword.directive.cpp"] = { fg=colors.primary },
     ["@keyword.directive.define.c"] = { fg=colors.primary },
@@ -361,308 +347,10 @@ context {
 }
 -- }}}
 
+-- {{{ Lua
+Set {
+    ["@constructor.lua"] = { link = "@punctuation.bracket" }
+}
 -- }}}
 
--- §3 Features. {{{
---[[ 
-    Features are additions to the base colorscheme. Features
-    includes option and plugin customizations to the user.
-    Features are implemented using the `feat()` function to
-    get proper auto documentation.
- 
-    Contributing to configuration features:
-
-        1. Create a new feature with the `feat()` function.
-        See implementation for details.
-            
-        2. Avoid hard coding values to an extent. The static
-        context defines the base for what features build
-        upon. Use helper functions like `contextMerge()` and
-        `contextGet()`.
-]]
-
--- TODO: make C-like language preprocceses primary feat.
--- e.g. GLSL.
-
-feat {
-    id = "plugin_netrw",
-    default = true,
-    callback = function(v)
-        if not v then return end
-
-        context {
-            netrwDir = { link = "Directory" },
-            netrwComment = { link = "@comment" },
-            netrwLink = { fg=colors.primary, italic = true },
-        }
-    end
-}
-
-feat {
-    id = "plugin_lualine",
-    default = true,
-    callback = function(v)
-        if not v then return end
-
-        context {
-            LualineDiffAdd = {fg = colors.secondary},
-            LualineDiffChange = {fg = colors.primary},
-            LualineDiffDelete = {fg = colors.error}
-        }
-
-        -- Set the lualine theme.
-        require("lualine").setup { options = { theme = "gruvium" } }
-    end
-}
-
-feat {
-    id = "plugin_render_markdowan_nvim",
-    default = true,
-    accepted = { true, false },
-    callback = function(v)
-        if not v then return end
-        
-        -- TODO: add cool headings
-    end
-}
-
-
--- disable lsp strings to get string injections
-feat {
-    id = "lsp_strings",
-    default = false,
-    accepted = { true, false },
-
-    callback = function (v)
-        if not v then
-            contextRemove { "@lsp.type.string" }
-        else
-            context { ["@lsp.type.string"] = { link = "@string" } }
-        end
-    end
-}
-
--- disable lsp comment definitions, to get comment notations.
-feat {
-    id = "lsp_comments",
-    default = false,
-    accepted = { true, false },
-
-    callback = function (v)
-        if not v then
-            contextRemove { "@lsp.type.comment" }
-        else
-            context { ["@lsp.type.comment"] = { link = "@comment" } }
-        end
-    end
-}
-
-
-feat {
-    id = "string_italic",
-    default = true,
-    accepted = {true, false},
-    
-    callback = function(v)
-        contextMerge {
-            ["@string"] = {italic=v}
-        }
-    end
-}
-
-feat {
-    id = "string_background",
-    desc = "When true strings have a green background.",
-    default = true,
-    accepted = {true, false},
-    
-    callback = function(v)
-        contextMerge {
-            ["@string"] = {
-                bg = v and colors.surface_secondary or undefined,
-            }
-        }
-    end
-}
-
-feat {
-    id = "comment_italic",
-    desc = "Enables italic comments.",
-    default = true,
-    accepted = {true, false},
-    
-    callback = function(v)
-        contextMerge {
-            ["@comment"] = {italic=v}
-        }
-    end
-}
-
-feat {
-    id = "comment_highlight",
-    desc = "Highlights comments.",
-    default = false,
-    accepted = {true, false},
-
-    callback = function(v)
-        contextMerge {
-            ["@comment"] = { fg = v and colors.warning or nil },
-        }
-    end
-}
-
-feat {
-    id = "function_definition_background",
-    default = false,
-    accepted = {true, false},
-    callback = function(v)
-        contextMerge {
-            ["@function"] = { bg = v and colors.surface_primary or undefined }
-        }
-    end
-}
-
-feat {
-    id = "function_call_style",
-    default = "text",
-    accepted = { 
-        {"colored", desc = "Matches calls to function defnitions."},
-        {"text", desc = "Don't highlight function calls." }
-    },
-
-    callback = function(v)
-        contextMerge {
-            ["@function.call"] = { 
-                link = v == "colored" and "@function" or nil,
-                fg = v == "text" and colors.text_soft or nil
-            }
-        } 
-    end
-}
-
-
-feat {
-    id = "selection_background",
-    default = "reverse",
-    accepted = { 
-        { "reverse", desc = "Reverses the background." }, 
-        { "primary", desc = "Uses the primary color (aka blue)." } 
-    },
-
-    callback = function(mode)
-        local addition = {}
-
-        if mode == "reverse" then
-            addition = { reverse = true, bg = nil }
-        elseif mode == "primary" then
-            addition = { bg = colors.surface_primary, reverse = false }
-        end
-        
-        contextMerge {
-            ["Visual"] = addition
-        }
-    end
-}
-
-
--- Change the left side column background
-feat {
-    id = "statuscolumn_background_color",
-
-    default = "blend",
-    accepted = { 
-        "soft", 
-        "hard",
-        { "blend", desc = "The deafault background color." }
-    },
-
-    callback = function(mode)
-        local surface
-
-        if mode == "soft" then
-            surface = colors.surface_soft
-        elseif mode == "hard" then
-            surface = colors.surface_hard
-        elseif mode == "blend" then
-            surface = colors.surface
-        end
-
-        contextMerge {
-            LineNr = { bg = surface },
-            FoldColumn = { bg = surface },
-            SignColumn = { bg = surface }
-        }
-    end
-}
-
-
-feat {
-    id = "diagnostics_background",
-    desc = [[ The diagnostics background style. ]],
-    default = "blend",
-
-    accepted = {
-        { "none", desc = "Removes the diagnostic background compleatly." },
-        { "blend", desc = "Blends the background color and the diagnostics color." },
-        { "strong", desc = "Uses the brightest colors as background.." }
-    },
-
-    callback = function(v, opts)
-        if v == "none" then
-            for _, group in ipairs({
-                "DiagnosticUnderlineHint",
-                "DiagnosticUnderlineInfo",
-                "DiagnosticUnderlineWarn",
-                "DiagnosticUnderlineError",
-            }) do
-                contextMerge { [group] = { bg = undefined } }
-            end
-            return
-        elseif v == "blend" then
-            contextMerge {
-                DiagnosticUnderlineHint = { bg = colors.surface_primary },
-                DiagnosticUnderlineInfo = { bg = colors.surface_primary },
-                DiagnosticUnderlineWarn = { bg = colors.surface_warning},
-                DiagnosticUnderlineError = { bg = colors.surface_error },
-            }
-        elseif v == "strong" then
-            contextMerge {
-                DiagnosticUnderlineHint = { bg = colors.primary, fg=colors.surface },
-                DiagnosticUnderlineInfo = { bg = colors.primary, fg=colors.surface },
-                DiagnosticUnderlineWarn = { bg = colors.warning, fg=colors.surface},
-                DiagnosticUnderlineError = { bg = colors.error, fg=colors.surface},
-            }
-        end
-
-    end
-}
-
-
-feat {
-    id = "diagnostics_underline",
-    desc = [[ The diagnostic underline style. ]],
-    default = "none",
-    accepted = {
-        { "none", desc = "Removes the diagnostic underline compleatly." },
-        { "underline", desc = "Underlines diagnostics with the usuall straight underline." },
-        { "undercurl", desc = "Undercurls diagnostics with the squigely line." }
-    },
-
-    callback = function(v)
-        for _, group in ipairs({
-            "DiagnosticUnderlineHint",
-            "DiagnosticUnderlineInfo",
-            "DiagnosticUnderlineWarn",
-            "DiagnosticUnderlineError",
-        }) do
-            contextMerge { [group] = { 
-                underline = v == "underline",
-                undercurl = v == "undercurl"
-            } }
-        end
-    end
-}
-
 -- }}}
-
--- vim: set fdm=marker :
