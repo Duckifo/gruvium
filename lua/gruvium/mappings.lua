@@ -4,7 +4,7 @@
 -- the bottom of the file.
 
 local Highlight = require("gruvium.framework.highlight")
-local Set = Highlight.Context
+local Set = Highlight.Map
 local colors = require("gruvium.palette").colors()
 
 -- {{{ Core editor

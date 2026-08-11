@@ -5,14 +5,39 @@ local Highlight = {}
 -- wouldn't be detectable.
 Highlight.undefined = {} ---@as nil
 
--- Gets vim highlight by id.
+-- A buffer that contains all changes to be made to vim's
+-- highlights as to get faster lookups / merges. Can then
+-- later be applied via Highlight.Apply().
+Highlight.buffer = {}
+
+-- Apply the highlight buffer to neovim.
+function Highlight.Apply()
+    for capture, highlight in pairs(Highlight.buffer) do
+        vim.api.nvim_set_hl(0, capture, highlight)
+    end
+end
+
+-- Retrieves an highlight. Primarily looks in the gruvium
+-- highlight buffer, if not found in buffer fetches
+-- highlight from vim.
 ---@param id string
 ---@return vim.api.keyset.highlight
 function Highlight.Get(id)
-    return vim.api.nvim_get_hl(0, { name = id, link = false }) ---@as vim.api.keyset.highlight
+    return Highlight.buffer[id] or 
+           vim.api.nvim_get_hl(0, { name = id, link = false }) ---@as vim.api.keyset.highlight
 end
 
--- Force merges respective highlights. Takes highlight capture id or highlight table.
+-- Overrides passed highlight value at id index in module
+-- highlight buffer. Note that this function does not edit
+-- vim's context in any way.
+---@param id string
+---@param highlight vim.api.keyset.highlight
+function Highlight.Set(id, highlight)
+    Highlight.buffer[id] = highlight
+end
+
+-- Force merges respective highlights. Takes highlight id or
+-- highlight table.
 ---@param h1 string | vim.api.keyset.highlight
 ---@param h2 string | vim.api.keyset.highlight
 function Highlight.Merge(h1,h2)
@@ -23,33 +48,34 @@ function Highlight.Merge(h1,h2)
 end
 
 
--- Applies passed capture map to neovim's highlight context.
+-- Applies passed capture map to gruvium's highlight buffer.
 ---@param map table<string, vim.api.keyset.highlight>
-function Highlight.Context(map)
+function Highlight.Map(map)
     for capture, highlight in pairs(map) do
-        vim.api.nvim_set_hl(0, capture, highlight)
+        Highlight.Set(capture, highlight)
     end
 end
 
 
--- Removes all the passed highlight groups from neovim's
--- highlight context.
+-- Removes all the passed highlight groups from gruvium's
+-- highlight buffer.
 ---@param groups string[]
-function Highlight.ContextRemove(groups)
+function Highlight.MapRemove(groups)
     for _, capture in ipairs(groups) do
-        vim.api.nvim_set_hl(0, capture, {})
+        Highlight.Set(capture, {})
     end
 end
 
 
 -- Merge each capture with existing definition and apply to
--- neovim's highlight context. Supports the undefined
+-- gruvium's highlight buffer. Supports the undefined
 -- identifier to mark fields to remove in the merge.
 ---@param map table<string, vim.api.keyset.highlight>
-function Highlight.ContextMerge(map)
+function Highlight.MapMerge(map)
     for capture, fields in pairs(map) do
         local highlight = Highlight.Get(capture)
 
+        -- Remove fields marked as undefined
         for field, value in pairs(fields) do
             if value == Highlight.undefined then
                 -- Remove the field as its marked undefined.
@@ -58,7 +84,7 @@ function Highlight.ContextMerge(map)
             end
         end
 
-        vim.api.nvim_set_hl(0, capture, Highlight.Merge(highlight, fields))
+        Highlight.Set(capture, Highlight.Merge(highlight, fields))
     end
 end
 
@@ -66,7 +92,7 @@ end
 -- context map. ! Though preferred to use contextMerge with
 -- with the undefined identifier instead of this function. !
 ---@param map table<string, string[]>
-function Highlight.ContextRemoveFields(map)
+function Highlight.MapRemoveFields(map)
     for capture, fields in pairs(map) do
         local highlight = Highlight.Get(capture)
 
@@ -74,7 +100,7 @@ function Highlight.ContextRemoveFields(map)
             highlight[field] = nil
         end
 
-        vim.api.nvim_set_hl(0, capture, highlight)
+        Highlight.Set(capture, highlight)
     end
 end
 

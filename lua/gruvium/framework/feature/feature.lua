@@ -61,9 +61,9 @@ function Feature:CreateEnvironment()
         option = function(id, value)
             vim.g["gruvium_"..id] = vim.g["gruvium_"..id] or value
         end,
-        set = Highlight.Context,
-        merge = Highlight.ContextMerge,
-        remove = Highlight.ContextRemove
+        set = Highlight.Map,
+        merge = Highlight.MapMerge,
+        remove = Highlight.MapRemove
     } ---@type gruvium.Feature.callback.env
 end
 
